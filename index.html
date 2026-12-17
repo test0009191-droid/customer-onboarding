@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Details Form – Address Book Creation</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#1b2430; --muted:#64707f;
+    --line:#d9dee5; --brand:#1f4e8c; --brand-dark:#173a69; --wa:#1f9d55; --err:#c0392b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+  header{padding:8px 0 16px}
+  h1{font-size:1.4rem;margin:0 0 4px}
+  header p{margin:0;color:var(--muted);font-size:.95rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  label,.lbl{display:block;font-weight:600;margin:16px 0 6px;font-size:.95rem}
+  label:first-child{margin-top:0}
+  .hint{font-weight:400;color:var(--muted);font-size:.85rem}
+  input[type=text],input[type=email],input[type=tel]{
+    width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+  input:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+  .checks{display:flex;gap:12px;flex-wrap:wrap}
+  .check{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:500}
+  .check input{width:18px;height:18px;accent-color:var(--brand)}
+  .err{color:var(--err);font-size:.85rem;margin-top:4px;display:none}
+  .invalid input[type=text],.invalid input[type=email],.invalid input[type=tel]{border-color:var(--err)}
+  .invalid .err{display:block}
+  button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:13px 16px;cursor:pointer;width:100%}
+  button:focus-visible{outline:3px solid #8ab4f8;outline-offset:2px}
+  .primary{background:var(--brand);color:#fff;margin-top:22px}
+  .primary:hover{background:var(--brand-dark)}
+  .secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .wa{background:var(--wa);color:#fff}
+  .mail{background:var(--brand);color:#fff}
+  .dl{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  .hidden{display:none}
+  dl{margin:0}
+  .row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  dt{color:var(--muted);font-size:.9rem;flex:0 0 42%}
+  dd{margin:0;font-weight:600;text-align:right;word-break:break-word}
+  .actions{display:grid;gap:10px;margin-top:20px}
+  .note{color:var(--muted);font-size:.85rem;margin-top:14px;text-align:center}
+  .banner{background:#fff7e6;border:1px solid #f0d9a8;border-radius:8px;padding:10px 12px;font-size:.9rem;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Customer details</h1>
+    <p>Required for new customer code creation. All fields are mandatory.</p>
+  </header>
+
+  <!-- STEP 1: FORM -->
+  <form id="form" class="card" novalidate>
+    <div class="field">
+      <label for="company">Company name</label>
+      <input type="text" id="company" autocomplete="organization">
+      <div class="err">Enter the company name.</div>
+    </div>
+
+    <div class="field">
+      <label for="contact">Contact person</label>
+      <input type="text" id="contact" autocomplete="name">
+      <div class="err">Enter a contact name.</div>
+    </div>
+
+    <div class="field">
+      <label for="license">Trade license number</label>
+      <input type="text" id="license" autocomplete="off">
+      <div class="err">Enter the trade license number.</div>
+    </div>
+
+    <div class="field">
+      <label for="peppol">Peppol ID</label>
+      <input type="text" id="peppol" autocomplete="off">
+      <div class="err">Enter the Peppol ID.</div>
+    </div>
+
+    <div class="field">
+      <label for="tin">TIN <span class="hint">(Tax Identification Number)</span></label>
+      <input type="text" id="tin" inputmode="numeric" autocomplete="off">
+      <div class="err">Enter the TIN.</div>
+    </div>
+
+    <div class="field" id="phaseField">
+      <span class="lbl">E-invoicing phase</span>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="phase" value="Phase I"> Phase I</label>
+        <label class="check"><input type="checkbox" name="phase" value="Phase II"> Phase II</label>
+      </div>
+      <div class="err">Select at least one phase.</div>
+    </div>
+
+    <div class="field">
+      <label for="soldto">Sold to code</label>
+      <input type="text" id="soldto" autocomplete="off">
+      <div class="err">Enter the Sold to code.</div>
+    </div>
+
+    <button type="submit" class="primary">Review details</button>
+  </form>
+
+  <!-- STEP 2: REVIEW -->
+  <section id="review" class="hidden">
+    <div class="banner">Please check everything below. You can go back and edit before sending.</div>
+    <div class="card">
+      <dl id="summary"></dl>
+    </div>
+    <div class="actions">
+      <button class="wa" id="btnWa">Send on WhatsApp</button>
+      <button class="mail" id="btnMail">Send by email</button>
+      <button class="dl" id="btnDl">Download file</button>
+      <button class="secondary" id="btnEdit">Edit details</button>
+    </div>
+    <p class="note">If you download the file, please email or WhatsApp it to us.</p>
+  </section>
+</div>
+
+<script>
+/* ====== EDIT THESE TWO LINES ====== */
+const WHATSAPP_NUMBER = "971500000000";      // country code + number, no + or spaces
+const EMAIL_TO        = "creditcontrol@example.com";
+/* ================================== */
+
+const $ = id => document.getElementById(id);
+const form = $("form"), review = $("review"), summary = $("summary");
+let data = {};
+
+function collect(){
+  const phases = [...document.querySelectorAll('input[name=phase]:checked')].map(c => c.value);
+  return {
+    "Company name": $("company").value.trim(),
+    "Contact person": $("contact").value.trim(),
+    "Trade license number": $("license").value.trim(),
+    "Peppol ID": $("peppol").value.trim(),
+    "TIN": $("tin").value.trim(),
+    "E-invoicing phase": phases.join(" & "),
+    "Sold to code": $("soldto").value.trim()
+  };
+}
+
+function validate(){
+  let ok = true, first = null;
+  const map = {company:"Company name",contact:"Contact person",license:"Trade license number",
+               peppol:"Peppol ID",tin:"TIN",soldto:"Sold to code"};
+  for (const id in map){
+    const field = $(id).closest(".field");
+    const bad = !$(id).value.trim();
+    field.classList.toggle("invalid", bad);
+    if (bad){ ok = false; first = first || $(id); }
+  }
+  const phaseBad = !document.querySelector('input[name=phase]:checked');
+  $("phaseField").classList.toggle("invalid", phaseBad);
+  if (phaseBad){ ok = false; first = first || document.querySelector('input[name=phase]'); }
+  if (first) first.focus();
+  return ok;
+}
+
+function buildText(){
+  const lines = ["New customer – address book details", ""];
+  for (const k in data) lines.push(k + ": " + data[k]);
+  return lines.join("\n");
+}
+
+function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!validate()) return;
+  data = collect();
+  summary.innerHTML = Object.entries(data)
+    .map(([k,v]) => `<div class="row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+  form.classList.add("hidden");
+  review.classList.remove("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+$("btnEdit").onclick = () => {
+  review.classList.add("hidden");
+  form.classList.remove("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+
+$("btnWa").onclick = () => {
+  window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildText()), "_blank");
+};
+
+$("btnMail").onclick = () => {
+  const subject = "New customer details – " + data["Company name"];
+  window.location.href = "mailto:" + EMAIL_TO +
+    "?subject=" + encodeURIComponent(subject) +
+    "&body=" + encodeURIComponent(buildText());
+};
+
+$("btnDl").onclick = () => {
+  const blob = new Blob([buildText()], {type:"text/plain"});
+  const a = document.createElement("a");
+  const name = data["Company name"].replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "customer";
+  a.href = URL.createObjectURL(blob);
+  a.download = name + "_details.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+</script>
+</body>
+</html>
