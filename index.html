@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2444">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Customer Form">
+<meta name="format-detection" content="telephone=no">
+<title>Customer Details Form</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e5ea;--navy:#0f2444;--blue:#1f56a5;--err:#d70015;--wa:#178a48;--ease:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.hero{background:linear-gradient(160deg,var(--navy),var(--blue));color:#fff;padding:calc(env(safe-area-inset-top) + 28px) max(20px,env(safe-area-inset-right)) 64px max(20px,env(safe-area-inset-left))}
+.in{max-width:540px;margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;opacity:.75}
+h1{margin:6px 0 4px;font-size:32px;line-height:1.15;letter-spacing:-.02em}
+.hero p{margin:0;font-size:15px;opacity:.85}
+.steps{display:flex;gap:6px;margin-top:18px}
+.steps i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.28);transition:background .4s}
+.steps i.on{background:#fff}
+main{max-width:572px;margin:-42px auto 0;padding:0 16px calc(env(safe-area-inset-bottom) + 32px)}
+.view{animation:in .4s var(--ease)}
+.hidden{display:none!important}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h2.sec{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:26px 16px 8px}
+#form h2.sec:first-child{margin-top:0;color:#fff;opacity:.9}
+.group{background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(15,36,68,.07);overflow:hidden}
+.field{padding:11px 16px 9px;position:relative}
+.field+.field{border-top:.5px solid var(--line)}
+label,.lbl{display:block;font-size:13px;font-weight:600;color:#4b5563}
+input[type=text]{width:100%;border:0;background:none;padding:4px 0;min-height:36px;font:inherit;color:var(--ink);border-radius:0;-webkit-appearance:none;outline:0}
+input::placeholder{color:#b0b4bd}
+.field:focus-within{background:#f5f9ff}
+.field:focus-within>label{color:var(--blue)}
+.err{display:none;color:var(--err);font-size:13px;padding-top:2px}
+.invalid .err{display:block}
+.invalid{background:#fff5f5}
+.invalid>label,.invalid>.lbl{color:var(--err)}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible,.chip input:focus-visible+span{outline:3px solid #8bb8f5;outline-offset:2px}
+.chips{display:flex;background:#eeeef1;border-radius:11px;padding:3px;gap:3px;margin:8px 0 4px}
+.chip{flex:1;position:relative;margin:0}
+.chip input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%}
+.chip span{display:flex;align-items:center;justify-content:center;height:40px;border-radius:9px;font-size:15px;color:var(--ink);transition:all .25s var(--ease);pointer-events:none}
+.chip input:checked+span{background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(31,86,165,.35)}
+.chip input:checked+span::before{content:"✓";margin-right:6px}
+.picker{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:none;padding:4px 0;min-height:36px;text-align:left;color:var(--ink)}
+.picker.ph{color:#b0b4bd}
+.picker::after{content:"›";font-size:24px;color:#c4c4c8;line-height:1}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:15px;font-weight:600;transition:transform .15s var(--ease),opacity .15s}
+.btn:active{transform:scale(.97);opacity:.85}
+.primary{background:var(--navy);color:#fff}
+.wa{background:var(--wa);color:#fff}
+.wa svg{width:22px;height:22px;fill:currentColor}
+.plain{background:#fff;color:var(--blue)}
+.text{background:none;color:var(--blue)}
+#form>.btn{margin-top:24px}
+#formErr{text-align:center;margin-top:18px}
+#formErr.on{display:block}
+#formErr.on+.btn{margin-top:10px}
+#review .banner{color:#fff;font-size:15px;margin:0 16px 10px}
+dl{margin:0}
+.row{display:flex;justify-content:space-between;gap:16px;padding:13px 16px;font-size:16px}
+.row+.row{border-top:.5px solid var(--line)}
+dt{color:var(--muted);flex:0 0 42%}
+dd{margin:0;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+.actions{display:grid;gap:10px;margin-top:20px}
+.note{text-align:center;color:var(--muted);font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:10;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--bg);width:100%;max-width:540px;border-radius:24px 24px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom) + 16px);animation:up .4s var(--ease)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:36px;height:5px;border-radius:3px;background:#c7c7cc;margin:0 auto 12px}
+.sheet h3{margin:0 0 6px;text-align:center;font-size:19px}
+.sheet p{margin:0 0 18px;text-align:center;color:var(--muted);font-size:15px}
+.sheet .btn+.btn{margin-top:8px}
+.tall{height:85vh;height:85dvh;display:flex;flex-direction:column}
+.top{display:grid;grid-template-columns:70px 1fr 70px;align-items:center;margin-bottom:10px}
+.top h3{margin:0;font-size:17px}
+.top button{background:none;color:var(--blue);min-height:44px;text-align:right;padding:0}
+#nameSearch{background:#e4e4ea;border-radius:11px;padding:8px 14px;min-height:42px;flex:none;margin-bottom:12px}
+#names{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fff;border-radius:14px;min-height:0}
+.opt{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;text-align:left;padding:13px 16px;min-height:50px;color:var(--ink);border-bottom:.5px solid var(--line)}
+.opt[aria-pressed=true]{color:var(--blue);font-weight:600}
+.opt[aria-pressed=true]::after{content:"✓"}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+@media(min-width:600px){.overlay{align-items:center}.sheet{border-radius:24px;max-width:440px}.tall{height:640px;max-height:90vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <div class="eyebrow">New customer code request</div>
+  <h1>Customer Details</h1>
+  <p>Required for address book creation. All fields are mandatory.</p>
+  <div class="steps"><i class="on"></i><i id="s2"></i></div>
+</div></header>
+
+<main>
+<form id="form" class="view" novalidate>
+  <h2 class="sec">Company</h2>
+  <div class="group">
+    <div class="field"><label for="company">Company name</label>
+      <input type="text" id="company" autocomplete="organization" autocapitalize="words" enterkeyhint="next" placeholder="As on trade license">
+      <div class="err">Enter the company name.</div></div>
+    <div class="field"><label for="license">Trade license number</label>
+      <input type="text" id="license" data-num inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Numbers only">
+      <div class="err">Enter the trade license number (numbers only).</div></div>
+  </div>
+  <h2 class="sec">E-invoicing</h2>
+  <div class="group">
+    <div class="field"><label for="peppol">Peppol ID</label>
+      <input type="text" id="peppol" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Enter Peppol ID">
+      <div class="err">Enter the Peppol ID.</div></div>
+    <div class="field"><label for="tin">TIN (Tax Identification Number)</label>
+      <input type="text" id="tin" data-num inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Numbers only">
+      <div class="err">Enter the TIN (numbers only).</div></div>
+    <div class="field" id="phaseField"><span class="lbl">E-invoicing phase (select one or both)</span>
+      <div class="chips">
+        <label class="chip"><input type="checkbox" name="phase" value="Phase I"><span>Phase I</span></label>
+        <label class="chip"><input type="checkbox" name="phase" value="Phase II"><span>Phase II</span></label>
+      </div>
+      <div class="err">Select at least one phase.</div></div>
+  </div>
+  <h2 class="sec">Our team</h2>
+  <div class="group">
+    <div class="field"><label for="soldto">Sold to code</label>
+      <input type="text" id="soldto" data-num inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="Numbers only">
+      <div class="err">Enter the Sold to code (numbers only).</div></div>
+    <div class="field" id="salesField"><span class="lbl">Sales person</span>
+      <button type="button" class="picker ph" id="pick">Select your name</button>
+      <div class="err">Select the sales person.</div></div>
+  </div>
+  <div class="err" id="formErr" role="alert">Please complete the fields marked in red.</div>
+  <button type="button" class="btn primary" id="btnReview">Review details</button>
+</form>
+
+<section id="review" class="view hidden">
+  <p class="banner">Check every detail before sending.</p>
+  <div class="group"><dl id="summary"></dl></div>
+  <div class="actions">
+    <button class="btn wa" id="btnWa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.07-.1-.23-.16-.48-.28z"/></svg> Send PDF on WhatsApp</button>
+    <button class="btn plain" id="btnDl">Download PDF</button>
+    <button class="btn text" id="btnEdit">Edit details</button>
+  </div>
+  <p class="note">Choose WhatsApp on the share screen, then pick the contact.</p>
+</section>
+</main>
+
+<div id="people" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Sales person">
+  <div class="sheet tall"><div class="grab"></div>
+    <div class="top"><span></span><h3>Sales person</h3><button type="button" id="close">Close</button></div>
+    <input type="text" id="nameSearch" placeholder="Search name" autocomplete="off" autocorrect="off" enterkeyhint="search">
+    <div id="names"></div>
+  </div>
+</div>
+
+<div id="confirm" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="sheet"><div class="grab"></div>
+    <h3 id="cTitle">Check again before sending</h3>
+    <p>Wrong details can delay the process.</p>
+    <button class="btn primary" id="cYes">Details are correct</button>
+    <button class="btn plain" id="cNo">Check again</button>
+  </div>
+</div>
+
+<script>
+/* ====== SALES PERSON LIST – add or remove names here ====== */
+const NAMES = [
+  "Ishwar Chandwani","Hemant Parani","Bhojwani Lalit","Sambhwani Sunil",
+  "Inder Kumar Bhagchand","Govind Bhatia","Chandra Prakash Aswani","Manish Kumar Wadhwani",
+  "Kapil Gehani","Sanjay Kumar Manohardas Udasi","Lalit Kumar","Tarachand Gurumukhdas",
+  "Sharma Kamal Kumar Gautam","Sandeep Singh","Bhatt Ramesh Hari Bhai","Deepak Tulsidaskhant",
+  "Govindram Dolatram Choithraman","Surendra Kattel","Nikeshkumar Yogesh Chandra Kothari",
+  "Sukhchain Dhindsa","Salah Hussein Ahmed Hussein"
+];
+/* ========================================================== */
+
+const $ = id => document.getElementById(id);
+const form = $("form"), FIELDS = ["company","license","peppol","tin","soldto"];
+let data = {}, selectedName = "";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function setName(n){
+  selectedName = n;
+  $("pick").textContent = n || "Select your name";
+  $("pick").classList.toggle("ph", !n);
+  if (n) $("salesField").classList.remove("invalid");
+}
+function renderNames(){
+  const q = $("nameSearch").value.trim().toLowerCase();
+  const list = NAMES.filter(n => n.toLowerCase().includes(q));
+  $("names").innerHTML = list.length
+    ? list.map(n => `<button type="button" class="opt" aria-pressed="${n===selectedName}">${esc(n)}</button>`).join("")
+    : '<div class="empty">No name found</div>';
+}
+function lock(on){ document.body.style.overflow = on ? "hidden" : ""; }
+function closePeople(){ $("people").classList.add("hidden"); lock(false); }
+$("pick").onclick = () => { document.activeElement.blur(); $("nameSearch").value = ""; renderNames(); $("people").classList.remove("hidden"); lock(true); };
+$("close").onclick = closePeople;
+$("people").onclick = e => { if (e.target === $("people")) closePeople(); };
+$("nameSearch").oninput = renderNames;
+$("names").onclick = e => {
+  const b = e.target.closest(".opt");
+  if (!b) return;
+  setName(b.textContent);
+  closePeople();
+};
+
+/* Arabic-Indic digits are converted to 0-9 */
+const latin = s => s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, d => d.charCodeAt(0) & 15);
+const value = id => { const v = $(id).value.trim(); return $(id).hasAttribute("data-num") ? latin(v) : v; };
+
+function validate(){
+  let first = null;
+  const mark = (el, bad) => { el.classList.toggle("invalid", bad); if (bad) first = first || el; };
+  FIELDS.forEach(id => {
+    const v = value(id);
+    mark($(id).closest(".field"), !v || ($(id).hasAttribute("data-num") && !/^\d+$/.test(v)));
+  });
+  mark($("phaseField"), !document.querySelector("input[name=phase]:checked"));
+  mark($("salesField"), !selectedName);
+  $("formErr").classList.toggle("on", !!first);
+  if (first) first.scrollIntoView({behavior:"smooth", block:"center"});
+  return !first;
+}
+function collect(){
+  return {
+    "Company name": value("company"),
+    "Trade license number": value("license"),
+    "Peppol ID": value("peppol"),
+    "TIN": value("tin"),
+    "E-invoicing phase": [...document.querySelectorAll("input[name=phase]:checked")].map(c => c.value).join(" & "),
+    "Sold to code": value("soldto"),
+    "Prepared by": selectedName
+  };
+}
+
+/* ---------- PDF (built in, works without any outside library) ---------- */
+function buildPdf(){
+  const W = 595, H = 842, M = 48;
+  const ctx = document.createElement("canvas").getContext("2d");
+  const font = (size,bold) => `${bold?"bold ":""}${size}px Helvetica, Arial, sans-serif`;
+  const width = (s,size,bold) => { ctx.font = font(size,bold); return ctx.measureText(s).width; };
+  const plain = s => /^[\x20-\x7E\xA0-\xFF]*$/.test(s);
+  const rgb = h => [1,3,5].map(i => (parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(" ");
+  const images = [];
+  let out = "";
+  const rect = (x,y,w,h,c) => out += `${rgb(c)} rg ${x} ${H-y-h} ${w} ${h} re f\n`;
+  function text(s,x,y,size,color,bold,right,bg){
+    if (right) x -= width(s,size,bold);
+    if (plain(s)){
+      const t = s.replace(/[\\()]/g,"\\$&");
+      out += `BT /F${bold?2:1} ${size} Tf ${rgb(color)} rg ${x.toFixed(2)} ${H-y} Td (${t}) Tj ET\n`;
+      return;
+    }
+    /* Arabic and other scripts are drawn as a sharp image */
+    const k = 4, c = document.createElement("canvas"), g = c.getContext("2d");
+    const w = Math.ceil(width(s,size,bold)) + 4, h = Math.ceil(size*1.5);
+    c.width = w*k; c.height = h*k; g.scale(k,k);
+    g.fillStyle = bg || "#ffffff"; g.fillRect(0,0,w,h);
+    g.fillStyle = color; g.font = font(size,bold); g.fillText(s,0,size);
+    images.push({w:c.width, h:c.height, bin:atob(c.toDataURL("image/jpeg",.95).split(",")[1])});
+    out += `q ${w} 0 0 ${h} ${x.toFixed(2)} ${H-y+size-h} cm /I${images.length} Do Q\n`;
+  }
+  function wrap(s,max,size){
+    const lines = []; let line = "";
+    s.split(/\s+/).forEach(word => {
+      const t = line ? line+" "+word : word;
+      if (width(t,size,true) <= max){ line = t; return; }
+      if (line) lines.push(line);
+      line = "";
+      for (const ch of word){
+        if (width(line+ch,size,true) > max){ lines.push(line); line = ""; }
+        line += ch;
+      }
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  const date = new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"});
+  rect(0,0,W,112,"#0f2444"); rect(0,112,W,3,"#1f56a5");
+  text("Customer Details",M,58,23,"#ffffff",true,false,"#0f2444");
+  text("Address book creation request",M,80,11,"#c3d2ea",false,false,"#0f2444");
+  text("DATE",W-M,55,8,"#c3d2ea",true,true,"#0f2444");
+  text(date,W-M,74,11,"#ffffff",false,true,"#0f2444");
+
+  let y = 150;
+  [["COMPANY",["Company name","Trade license number"]],
+   ["E-INVOICING",["Peppol ID","TIN","E-invoicing phase"]],
+   ["ACCOUNT",["Sold to code"]]].forEach(([title,keys]) => {
+    text(title,M,y,9,"#1f56a5",true);
+    y += 9; rect(M,y,W-2*M,1.2,"#1f56a5"); y += 1.2;
+    keys.forEach(key => {
+      const lines = wrap(data[key], W-2*M-180, 12);
+      const h = 18 + lines.length*16;
+      text(key,M+10,y+22,10,"#667085");
+      lines.forEach((l,i) => text(l,M+170,y+22+i*16,12,"#111827",true));
+      y += h; rect(M,y,W-2*M,.6,"#dfe3ea");
+    });
+    y += 32;
+  });
+  /* sign-off at the bottom of the page */
+  const by = Math.max(y + 30, H-150);
+  rect(M,by,190,1.2,"#0f2444");
+  text("PREPARED BY",M,by+18,8.5,"#667085",true);
+  wrap(data["Prepared by"],W-2*M,14).forEach((l,i) => text(l,M,by+38+i*17,14,"#111827",true));
+  text("Sales person",M,by+54,10,"#667085");
+  rect(M,H-58,W-2*M,.6,"#dfe3ea");
+  text("Details provided for e-invoicing and customer code creation.",M,H-40,8.5,"#667085");
+
+  /* assemble the file */
+  const latin1 = s => Uint8Array.from(s, c => c.charCodeAt(0) & 255);
+  const stream = (dict,body) => `<< ${dict} /Length ${body.length} >>\nstream\n${body}\nendstream`;
+  const xo = images.map((_,i) => `/I${i+1} ${7+i} 0 R`).join(" ");
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> /XObject << ${xo} >> >> /Contents 6 0 R >>`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    stream("",out),
+    ...images.map(m => stream(`/Type /XObject /Subtype /Image /Width ${m.w} /Height ${m.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, m.bin))
+  ];
+  let pdf = "%PDF-1.4\n"; const at = [];
+  objs.forEach((o,i) => { at.push(pdf.length); pdf += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objs.length+1}\n0000000000 65535 f \n` + at.map(n => String(n).padStart(10,"0")+" 00000 n \n").join("");
+  pdf += `trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new Blob([latin1(pdf)], {type:"application/pdf"});
+}
+
+function pdfFile(){
+  return new File([buildPdf()], (data["Sold to code"] || "customer") + ".pdf", {type:"application/pdf"});
+}
+function saveFile(file){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+/* Share the PDF directly (phone share sheet). Falls back to download + WhatsApp. */
+async function sharePdf(){
+  const file = pdfFile();
+  const title = "Customer details – " + data["Company name"] + " (from " + data["Prepared by"] + ")";
+  if (navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file], title, text:title}); return; }
+    catch(e){ if (e.name === "AbortError") return; }
+  }
+  saveFile(file);
+  window.open("https://wa.me/?text=" + encodeURIComponent(title + " (PDF attached)"), "_blank");
+}
+
+function confirmSend(action, label){
+  const m = $("confirm"), done = () => { m.classList.add("hidden"); lock(false); };
+  $("cYes").textContent = label;
+  m.classList.remove("hidden"); lock(true);
+  $("cYes").onclick = () => { done(); action(); };
+  $("cNo").onclick = done;
+}
+function show(step){
+  form.classList.toggle("hidden", step !== 1);
+  $("review").classList.toggle("hidden", step === 1);
+  $("s2").classList.toggle("on", step === 2);
+  window.scrollTo(0,0);
+}
+
+function goReview(){
+  document.activeElement.blur();
+  if (!validate()) return;
+  data = collect();
+  $("summary").innerHTML = Object.entries(data)
+    .map(([k,v]) => `<div class="row"><dt>${esc(k)}</dt><dd dir="auto">${esc(v)}</dd></div>`).join("");
+  show(2);
+}
+$("btnReview").onclick = goReview;
+form.addEventListener("submit", e => e.preventDefault());
+/* keyboard "next" moves to the following box instead of submitting */
+form.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.target.type !== "text") return;
+  e.preventDefault();
+  const next = FIELDS[FIELDS.indexOf(e.target.id)+1];
+  next ? $(next).focus() : e.target.blur();
+});
+form.addEventListener("input", e => { const f = e.target.closest(".field"); if (f) f.classList.remove("invalid"); });
+$("btnEdit").onclick = () => show(1);
+$("btnWa").onclick = () => confirmSend(sharePdf, "Details are correct, send");
+$("btnDl").onclick = () => confirmSend(() => saveFile(pdfFile()), "Details are correct, download");
+
+try { localStorage.removeItem("salesName"); } catch(_){} /* clears a name saved by the earlier version */
+</script>
+</body>
+</html>
