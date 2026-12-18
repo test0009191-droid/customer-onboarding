@@ -58,6 +58,7 @@ button:focus-visible,.chip input:focus-visible+span{outline:3px solid #8bb8f5;ou
 .plain{background:#fff;color:var(--blue)}
 .text{background:none;color:var(--blue)}
 #form>.btn{margin-top:24px}
+#form>.text{margin-top:4px}
 #formErr{text-align:center;margin-top:18px}
 #formErr.on{display:block}
 #formErr.on+.btn{margin-top:10px}
@@ -103,24 +104,24 @@ dd{margin:0;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
 <form id="form" class="view" novalidate>
   <h2 class="sec">Company</h2>
   <div class="group">
-    <div class="field"><label for="company">Company name</label>
-      <input type="text" id="company" autocomplete="organization" autocapitalize="words" enterkeyhint="next" placeholder="As on trade license">
-      <div class="err">Enter the company name.</div></div>
+    <div class="field"><label for="company">Legal entity name</label>
+      <input type="text" id="company" autocomplete="organization" autocapitalize="words" enterkeyhint="next">
+      <div class="err">Enter the legal entity name.</div></div>
     <div class="field"><label for="license">Trade license number</label>
-      <input type="text" id="license" data-num inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Numbers only">
-      <div class="err">Enter the trade license number (numbers only).</div></div>
+      <input type="text" id="license" autocomplete="off" autocapitalize="characters" enterkeyhint="next">
+      <div class="err">Enter the trade license number.</div></div>
     <div class="field"><label for="soldto">Sold to code</label>
-      <input type="text" id="soldto" data-num inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Numbers only">
-      <div class="err">Enter the Sold to code (numbers only).</div></div>
+      <input type="text" id="soldto" data-num inputmode="numeric" autocomplete="off" enterkeyhint="next">
+      <div class="err">Enter the Sold to code.</div></div>
   </div>
   <h2 class="sec">E-invoicing</h2>
   <div class="group">
     <div class="field"><label for="peppol">Peppol ID</label>
-      <input type="text" id="peppol" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Enter Peppol ID">
+      <input type="text" id="peppol" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
       <div class="err">Enter the Peppol ID.</div></div>
     <div class="field"><label for="tin">TIN (Tax Identification Number)</label>
-      <input type="text" id="tin" data-num inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="Numbers only">
-      <div class="err">Enter the TIN (numbers only).</div></div>
+      <input type="text" id="tin" data-num inputmode="numeric" autocomplete="off" enterkeyhint="done">
+      <div class="err">Enter the TIN.</div></div>
     <div class="field" id="phaseField"><span class="lbl">E-invoicing phase (select one or both)</span>
       <div class="chips">
         <label class="chip"><input type="checkbox" name="phase" value="Phase I"><span>Phase I</span></label>
@@ -134,8 +135,8 @@ dd{margin:0;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
       <button type="button" class="picker ph" id="pick">Select your name</button>
       <div class="err">Select the sales person.</div></div>
   </div>
-  <div class="err" id="formErr" role="alert">Please complete the fields marked in red.</div>
   <button type="button" class="btn primary" id="btnReview">Review details</button>
+  <button type="button" class="btn text" id="btnClear">Clear all</button>
 </form>
 
 <section id="review" class="view hidden">
@@ -223,13 +224,12 @@ function validate(){
   });
   mark($("phaseField"), !document.querySelector("input[name=phase]:checked"));
   mark($("salesField"), !selectedName);
-  $("formErr").classList.toggle("on", !!first);
   if (first) first.scrollIntoView({behavior:"smooth", block:"center"});
   return !first;
 }
 function collect(){
   return {
-    "Company name": value("company"),
+    "Legal entity name": value("company"),
     "Trade license number": value("license"),
     "Sold to code": value("soldto"),
     "Peppol ID": value("peppol"),
@@ -290,7 +290,7 @@ function buildPdf(){
   text(date,W-M,74,11,"#ffffff",false,true,"#0f2444");
 
   let y = 150;
-  [["COMPANY",["Company name","Trade license number","Sold to code"]],
+  [["COMPANY",["Legal entity name","Trade license number","Sold to code"]],
    ["E-INVOICING",["Peppol ID","TIN","E-invoicing phase"]]].forEach(([title,keys]) => {
     text(title,M,y,9,"#1f56a5",true);
     y += 9; rect(M,y,W-2*M,1.2,"#1f56a5"); y += 1.2;
@@ -345,7 +345,7 @@ function saveFile(file){
 /* Share the PDF directly (phone share sheet). Falls back to download + WhatsApp. */
 async function sharePdf(){
   const file = pdfFile();
-  const title = "Customer details – " + data["Company name"] + " (from " + data["Prepared by"] + ")";
+  const title = "Customer details – " + data["Legal entity name"] + " (from " + data["Prepared by"] + ")";
   if (navigator.canShare && navigator.canShare({files:[file]})){
     try { await navigator.share({files:[file], title, text:title}); return; }
     catch(e){ if (e.name === "AbortError") return; }
@@ -377,6 +377,11 @@ function goReview(){
   show(2);
 }
 $("btnReview").onclick = goReview;
+$("btnClear").onclick = () => {
+  form.reset(); setName("");
+  form.querySelectorAll(".invalid").forEach(f => f.classList.remove("invalid"));
+  window.scrollTo({top:0, behavior:"smooth"});
+};
 form.addEventListener("submit", e => e.preventDefault());
 /* keyboard "next" moves to the following box instead of submitting */
 form.addEventListener("keydown", e => {
