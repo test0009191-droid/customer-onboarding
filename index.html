@@ -122,8 +122,8 @@ dd{margin:0;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
       <input type="text" id="license" autocomplete="off" autocapitalize="characters" enterkeyhint="next">
       <div class="err">Enter the trade license number.</div></div>
     <div class="field"><label for="regcountry">Registration issuing country code</label>
-      <input type="text" id="regcountry" data-code maxlength="2" placeholder="e.g. AE" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next">
-      <div class="err">Enter the 2-letter country code.</div></div>
+      <input type="text" id="regcountry" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next">
+      <div class="err">Enter the country code.</div></div>
     <div class="field"><label for="incdate">Date of incorporation</label>
       <input type="hidden" id="incdate">
       <button type="button" class="picker ph" id="pickDate">Select date</button>
@@ -132,8 +132,8 @@ dd{margin:0;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
       <input type="text" id="signatory" autocomplete="off" autocapitalize="words" enterkeyhint="next">
       <div class="err">Enter the authorized signatory.</div></div>
     <div class="field"><label for="inccountry">Country of incorporation code</label>
-      <input type="text" id="inccountry" data-code maxlength="2" placeholder="e.g. AE" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next">
-      <div class="err">Enter the 2-letter country code.</div></div>
+      <input type="text" id="inccountry" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next">
+      <div class="err">Enter the country code.</div></div>
     <div class="field"><label for="soldto">Sold to code</label>
       <input type="text" id="soldto" data-num inputmode="numeric" autocomplete="off" enterkeyhint="next">
       <div class="err">Enter the Sold to code.</div></div>
@@ -251,7 +251,7 @@ $("names").onclick = e => {
 
 /* Arabic-Indic digits are converted to 0-9 */
 const latin = s => s.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, d => d.charCodeAt(0) & 15);
-const value = id => { const v = $(id).value.trim(); if ($(id).hasAttribute("data-code")) return v.toUpperCase(); return $(id).hasAttribute("data-num") ? latin(v) : v; };
+const value = id => { const v = $(id).value.trim(); return $(id).hasAttribute("data-num") ? latin(v) : v; };
 const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
 const showDate = v => v.split("-").reverse().join("/");
 
@@ -308,7 +308,6 @@ function validate(){
     const v = value(id);
     mark($(id).closest(".field"), !v
       || ($(id).hasAttribute("data-num") && !/^\d+$/.test(v))
-      || ($(id).hasAttribute("data-code") && !/^[A-Z]{2}$/.test(v))
       || (id === "incdate" && v > today()));
   });
   mark($("phaseField"), !document.querySelector("input[name=phase]:checked"));
